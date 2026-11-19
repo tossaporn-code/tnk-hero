@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<script>window.HERO_API = "https://script.google.com/macros/s/AKfycbxiTpmlmxPXdylNbwqzmNkIdVbXk4lZRjOKjLJEXNmWmoMyJSakWcXrlvL_lSmJu83K/exec";</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1f8f3f;--green-l:#e6f4e9;--blue:#1a3f8f;--blue-l:#e8eefb;--red:#d7282f;--red-l:#fdecec;--yellow:#ffc72c;--ink:#16233d;--muted:#5f6b80;--line:#e5eaf1;--bg:#f3f6fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Sarabun',system-ui,sans-serif;font-size:15px}
+h1,h2,h3,.pf{font-family:'Prompt',sans-serif}
+.top{background:linear-gradient(120deg,var(--blue),#1d5fae 60%,var(--green));color:#fff;padding:22px 24px 60px}
+.top .in{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.top h1{margin:4px 0 0;font-size:26px}
+.top small{opacity:.85}
+.wrap{max-width:1180px;margin:-40px auto 40px;padding:0 20px}
+.card{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(16,42,99,.07);padding:18px 20px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 6px 24px rgba(16,42,99,.07);border-top:4px solid var(--blue)}
+.kpi.r{border-color:var(--red)} .kpi.g{border-color:var(--green)} .kpi.y{border-color:var(--yellow)}
+.kpi .l{font-size:13px;color:var(--muted)} .kpi .v{font-family:'Prompt',sans-serif;font-size:30px;font-weight:700;line-height:1.2}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+h3{margin:0 0 4px;font-size:17px} .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-family:'Prompt',sans-serif;font-weight:600;font-size:12.5px;color:var(--muted);text-align:left;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#fafbfd}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-family:'Prompt',sans-serif;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.p-ok{background:var(--green-l);color:#13692c} .p-no{background:#f1f3f7;color:#8a94a6} .p-r{background:var(--red-l);color:#a3161c} .p-b{background:var(--blue-l);color:var(--blue)} .p-y{background:#fff4d6;color:#7a5200}
+.medal{font-size:18px}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13.5px}
+.bar .n{width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t{flex:1;height:12px;background:#eef2f7;border-radius:99px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--green);border-radius:99px}
+.bar .v{width:64px;text-align:right;font-family:'Prompt',sans-serif;font-weight:600;font-size:13px}
+.mini{display:inline-block;width:70px;height:8px;background:#eef2f7;border-radius:99px;overflow:hidden;vertical-align:middle;margin-left:6px}
+.mini i{display:block;height:100%;background:var(--blue)}
+.mini i.ok{background:var(--green)}
+a{color:var(--blue);font-weight:600;text-decoration:none}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-family:'Prompt',sans-serif;font-weight:600;font-size:14px;background:#fff;color:var(--blue);cursor:pointer}
+.btn.p{background:var(--blue);color:#fff}
+.login{max-width:360px;margin:12vh auto;text-align:center}
+.login input{width:100%;font-size:26px;text-align:center;letter-spacing:8px;border:2px solid var(--line);border-radius:14px;padding:12px;margin:14px 0;font-family:'Prompt',sans-serif}
+.err{color:var(--red);font-size:14px;min-height:20px}
+.scroll{overflow:auto;max-height:520px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-family:'Prompt',sans-serif;font-size:13px;cursor:pointer}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input.q{border:1.5px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;width:220px}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login">
+  <div class="card">
+    <h2 style="margin:6px 0">🔐 HERO Campaign · Admin</h2>
+    <div class="sub">กรอก Admin PIN (ดูได้ในชีต Config)</div>
+    <input id="pin" type="password" inputmode="numeric" maxlength="12" onkeydown="if(event.key==='Enter')login()">
+    <div class="err" id="err"></div>
+    <button class="btn p" style="width:100%" onclick="login()">เข้าสู่ Dashboard</button>
+  </div>
+</div>
+
+<div id="dash" style="display:none">
+  <div class="top"><div class="in">
+    <div><small>TNK Winning Together · HERO Campaign</small><h1>Mission Dashboard</h1><small id="upd"></small></div>
+    <div style="display:flex;gap:8px"><a class="btn" id="sheetLink" target="_blank">📄 เปิด Google Sheet</a><button class="btn" onclick="load()">🔄 รีเฟรช</button></div>
+  </div></div>
+  <div class="wrap">
+    <div class="kpis">
+      <div class="kpi"><div class="l">Mission 1 · รายงานทั้งหมด</div><div class="v" id="k1">0</div><div class="s" id="k1s"></div></div>
+      <div class="kpi g"><div class="l">Mission 1 · ผ่านเกณฑ์เดือนนี้</div><div class="v" id="k2">0</div><div class="s" id="k2s"></div></div>
+      <div class="kpi r"><div class="l">Mission 2 · สาขาที่ติด POSM</div><div class="v" id="k3">0</div><div class="s" id="k3s"></div></div>
+      <div class="kpi y"><div class="l">Mission 2 · ครบขั้นต่ำ</div><div class="v" id="k4">0</div><div class="s" id="k4s"></div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div><h3>🏆 Mission 1 · Incentive รายเดือน</h3><div class="sub" id="m1sub"></div></div>
+        <input class="q" placeholder="ค้นหาชื่อ / รหัส" oninput="renderM1(this.value)">
+      </div>
+      <div class="scroll"><table id="m1t"></table></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>🥇 Mission 2 · อันดับ POSM Challenge</h3>
+        <div class="sub">เรียงตามจำนวนสาขา หากเท่ากัน ผู้ที่ส่งสาขาสุดท้ายก่อนได้อันดับดีกว่า</div>
+        <div class="scroll"><table id="m2t"></table></div>
+      </div>
+      <div class="card">
+        <h3>📦 สินค้าที่พบหน้าร้าน (Mission 1)</h3>
+        <div class="sub">สัดส่วนรายงานที่พบสินค้าแต่ละ SKU</div>
+        <div id="skuBars"></div>
+        <h3 style="margin-top:18px">🏪 รายงานแยกตามร้านค้า</h3>
+        <div id="chainBars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h3>🕒 รายการส่งล่าสุด</h3>
+        <div class="tabs"><button class="tab on" data-f="all">ทั้งหมด</button><button class="tab" data-f="1">Mission 1</button><button class="tab" data-f="2">Mission 2</button></div>
+      </div>
+      <div class="sub">ตรวจภาพจากลิงก์โฟลเดอร์ · หากหลักฐานไม่ผ่าน ให้แก้คอลัมน์ Status เป็น "ไม่ผ่าน" ในชีต ระบบจะไม่นับรายการนั้น</div>
+      <div class="scroll"><table id="rt"></table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var PIN = '', D = null, RF = 'all';
+function $(i) { return document.getElementById(i); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function mLabel(ym) { var m = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']; var p = ym.split('-'); return m[Number(p[1]) - 1] + ' ' + String(Number(p[0]) + 543).slice(-2); }
+function login() {
+  PIN = $('pin').value.trim(); $('err').textContent = 'กำลังตรวจสอบ…'; load(true);
+}
+function load(first) {
+  var ok = function (d) { D = d; $('loginView').style.display = 'none'; $('dash').style.display = 'block'; render(); };
+  var fail = function (e) {
+    var m = String(e && e.message ? e.message : e).replace(/^(Error|Exception|ScriptError):\s*/i, '');
+    if (first) $('err').textContent = m; else $('upd').textContent = '⚠️ ' + m;
+  };
+  if (window.HERO_API) {
+    fetch(window.HERO_API, { method: 'POST', body: JSON.stringify({ fn: 'apiAdmin', args: [PIN] }), redirect: 'follow', credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) ok(j.data); else fail(new Error(j && j.error || 'เกิดข้อผิดพลาด')); })
+      .catch(fail);
+    return;
+  }
+  google.script.run.withSuccessHandler(ok).withFailureHandler(fail).apiAdmin(PIN);
+}
+function render() {
+  $('upd').textContent = 'อัปเดต ' + D.updated; $('sheetLink').href = D.sheetUrl;
+  var cm = currentMonthIdx();
+  var passNow = D.m1.filter(function (e) { return e.achieved[cm]; }).length;
+  var m2branches = D.m2.reduce(function (a, e) { return a + e.count; }, 0);
+  var m2ok = D.m2.filter(function (e) { return e.rank !== ''; }).length;
+  $('k1').textContent = D.totals.m1; $('k1s').textContent = 'จาก HERO ' + D.totals.m1People + ' คน';
+  $('k2').textContent = passNow; $('k2s').textContent = 'คน (' + mLabel(D.months[cm]) + ') · เกณฑ์ ' + D.target + ' สาขา';
+  $('k3').textContent = m2branches; $('k3s').textContent = 'จากผู้เข้าร่วม ' + D.totals.m2People + ' คน';
+  $('k4').textContent = m2ok; $('k4s').textContent = 'คน ได้สิทธิ์รับรางวัล';
+  $('m1sub').textContent = 'นับสาขาไม่ซ้ำต่อเดือน · ครบ ' + D.target + ' สาขา/เดือน รับ Incentive · ไม่นับรายการที่ Status = ไม่ผ่าน';
+  renderM1(''); renderM2(); renderBars(); renderRecent();
+}
+function currentMonthIdx() {
+  var now = new Date(), ym = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2);
+  var i = D.months.indexOf(ym); return i < 0 ? (ym < D.months[0] ? 0 : D.months.length - 1) : i;
+}
+function renderM1(q) {
+  q = (q || '').toLowerCase();
+  var rows = D.m1.filter(function (e) { return !q || (e.empId + ' ' + e.name + ' ' + e.dept).toLowerCase().indexOf(q) >= 0; });
+  var h = '<tr><th>รหัส</th><th>ชื่อ-นามสกุล</th><th>ฝ่าย</th>' + D.months.map(function (m) { return '<th>' + mLabel(m) + '</th>'; }).join('') + '<th class="num">Incentive</th><th class="num">รายงาน</th><th>ส่งล่าสุด</th></tr>';
+  h += rows.map(function (e) {
+    return '<tr><td>' + esc(e.empId) + '</td><td>' + esc(e.name) + '</td><td>' + esc(e.dept) + '</td>' + e.counts.map(function (c, i) {
+      return '<td><b>' + c + '</b>/' + D.target + '<span class="mini"><i class="' + (e.achieved[i] ? 'ok' : '') + '" style="width:' + Math.min(100, c / D.target * 100) + '%"></i></span> ' + (e.achieved[i] ? '<span class="pill p-ok">✓</span>' : '') + '</td>';
+    }).join('') + '<td class="num"><b>' + e.incentive.toLocaleString() + '</b></td><td class="num">' + e.total + '</td><td>' + esc(e.last) + '</td></tr>';
+  }).join('');
+  if (!rows.length) h += '<tr><td colspan="9" style="color:#8a94a6">ยังไม่มีข้อมูล</td></tr>';
+  $('m1t').innerHTML = h;
+}
+function renderM2() {
+  var med = { 1: '🥇', 2: '🥈', 3: '🥉' };
+  var h = '<tr><th>#</th><th>ชื่อ</th><th class="num">สาขา</th><th>ส่งล่าสุด</th><th>รางวัล</th></tr>';
+  h += D.m2.map(function (e) {
+    var pc = e.rank === '' ? 'p-no' : (e.rank <= 3 ? 'p-r' : 'p-ok');
+    return '<tr><td class="medal">' + (med[e.rank] || e.rank) + '</td><td>' + esc(e.name) + '<br><small style="color:#8a94a6">' + esc(e.empId) + ' · ' + esc(e.dept) + '</small></td><td class="num"><b>' + e.count + '</b></td><td><small>' + esc(e.last) + '</small></td><td><span class="pill ' + pc + '">' + esc(e.reward) + '</span></td></tr>';
+  }).join('');
+  if (!D.m2.length) h += '<tr><td colspan="5" style="color:#8a94a6">ยังไม่มีข้อมูล</td></tr>';
+  $('m2t').innerHTML = h;
+}
+function renderBars() {
+  var tot = Math.max(D.totals.m1, 1);
+  $('skuBars').innerHTML = D.skuHits.slice().sort(function (a, b) { return b.hits - a.hits; }).map(function (s) {
+    var p = Math.round(s.hits / tot * 100);
+    return '<div class="bar"><span class="n" title="' + esc(s.name) + '">' + esc(s.name.replace(/^เรนเจอร์\s*/, '')) + '</span><span class="t"><i style="width:' + p + '%"></i></span><span class="v">' + p + '%</span></div>';
+  }).join('');
+  var ch = Object.keys(D.chainCount).map(function (k) { return [k, D.chainCount[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+  $('chainBars').innerHTML = ch.length ? ch.map(function (c) {
+    return '<div class="bar"><span class="n">' + esc(c[0]) + '</span><span class="t"><i style="background:var(--blue);width:' + Math.round(c[1] / tot * 100) + '%"></i></span><span class="v">' + c[1] + '</span></div>';
+  }).join('') : '<div class="sub">ยังไม่มีข้อมูล</div>';
+}
+function renderRecent() {
+  var rows = D.recent.filter(function (r) { return RF === 'all' || String(r.mission) === RF; });
+  var h = '<tr><th>เวลา</th><th>Ref</th><th>พนักงาน</th><th>สาขา</th><th>SKU</th><th>Status</th><th>หลักฐาน</th></tr>';
+  h += rows.map(function (r) {
+    var st = r.status === 'ไม่ผ่าน' ? 'p-r' : (r.status === 'ผ่าน' ? 'p-ok' : 'p-y');
+    return '<tr><td>' + esc(r.time) + '</td><td><span class="pill ' + (r.mission === 1 ? 'p-b' : 'p-r') + '">' + esc(r.ref) + '</span></td><td>' + esc(r.name) + '<br><small style="color:#8a94a6">' + esc(r.emp) + '</small></td><td>' + esc(r.branch) + '</td><td>' + (r.mission === 1 ? esc(r.sku) + '/11' : '—') + '</td><td><span class="pill ' + st + '">' + esc(r.status || '-') + '</span></td><td><a target="_blank" href="' + esc(r.folder) + '">📁 ภาพ</a> &nbsp; ' + (r.map ? '<a target="_blank" href="' + esc(r.map) + '">📍 แผนที่</a>' : '') + '</td></tr>';
+  }).join('');
+  if (!rows.length) h += '<tr><td colspan="7" style="color:#8a94a6">ยังไม่มีรายการ</td></tr>';
+  $('rt').innerHTML = h;
+}
+document.querySelectorAll('.tab').forEach(function (t) { t.onclick = function () { RF = t.dataset.f; document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === t); }); renderRecent(); }; });
+</script>
+</body>
+</html>
