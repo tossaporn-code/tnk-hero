@@ -187,6 +187,8 @@ textarea.inp{min-height:76px;resize:vertical}
 .tagline{text-align:center;color:#8a96a8;font-size:12.5px;font-style:italic;margin-top:18px}
 .rules{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}
 .rules li{margin:3px 0}
+.or{display:flex;align-items:center;gap:10px;margin:14px 0 2px;color:var(--muted);font-size:13px;font-family:'Prompt',sans-serif}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.card.preview{background:#fff8e1;border:1.5px solid #ffe08a;color:#6b4e00;font-size:14.5px;line-height:1.5}
 .linkbtn{display:block;margin-top:10px;border:0;background:none;color:var(--blue);font-family:'Prompt',sans-serif;font-weight:600;font-size:14px;padding:4px 0;text-decoration:underline;cursor:pointer}
 .otp{font-family:'Prompt',sans-serif;font-size:28px;letter-spacing:10px;text-align:center;font-weight:600}
 </style>
@@ -270,6 +272,7 @@ textarea.inp{min-height:76px;resize:vertical}
 
   <!-- ===================== MISSION 1 FORM ===================== -->
   <section class="screen" id="s-m1">
+    <div id="m1Preview"></div>
     <div class="card">
       <h3 class="sec-t"><span class="num">1</span>เลือกร้านค้า</h3>
       <div class="chips" id="chainChips"></div>
@@ -299,7 +302,7 @@ textarea.inp{min-height:76px;resize:vertical}
 
     <div class="card">
       <h3 class="sec-t"><span class="num">3</span>ภาพหลักฐาน</h3>
-      <p class="hint">แตะเพื่อถ่ายหรือเลือกภาพ · ระบบย่อขนาดภาพให้อัตโนมัติ</p>
+      <p class="hint">แตะเพื่อแนบรูป · ระบบย่อขนาดรูปให้อัตโนมัติ</p>
       <div class="photos" id="m1Photos"></div>
     </div>
 
@@ -327,13 +330,14 @@ textarea.inp{min-height:76px;resize:vertical}
 
   <!-- ===================== MISSION 2 FORM ===================== -->
   <section class="screen m2" id="s-m2">
+    <div id="m2Preview"></div>
     <div class="card">
       <h3 class="sec-t"><span class="num">1</span>เลือกสาขา Big C ที่ได้รับยืนยัน</h3>
       <div id="m2Branches"></div>
     </div>
     <div class="card">
       <h3 class="sec-t"><span class="num">2</span>ภาพหลักฐาน</h3>
-      <p class="hint">ถ่ายภาพ "ก่อน" และ "หลัง" ติด POSM จากมุมเดียวกัน</p>
+      <p class="hint">แตะเพื่อแนบรูป · รูป "ก่อน" และ "หลัง" ติด POSM ควรถ่ายจากมุมเดียวกัน</p>
       <div class="photos" id="m2Photos"></div>
     </div>
     <div class="card">
@@ -397,7 +401,7 @@ window.SKU_IMG = {
 
 <script>
 /* ================= STATE ================= */
-var BOOT = null, ME = null, TOKEN = null, STATUS = null, MODE = null;
+var BOOT = null, ME = null, TOKEN = null, STATUS = null, MODE = null, PREVIEW = false;
 var F1 = {}, F2 = {};
 var LS_KEY = 'tnk_hero_session_v2';
 
@@ -447,10 +451,14 @@ function thDate(ymd) {
 }
 function normKey(s) { return String(s || '').trim().toLowerCase().replace(/[\s\-_.()]/g, ''); }
 function winState(w) {
-  if (BOOT.testMode) return { open: true, label: 'โหมดทดสอบ' };
-  if (BOOT.today < w.start) return { open: false, label: 'เริ่ม ' + thDate(w.start) };
-  if (BOOT.today > w.end) return { open: false, label: 'ปิดรับแล้ว' };
-  return { open: true, label: '● เปิดรับ' };
+  if (BOOT.testMode) return { open: true, preview: false, label: 'โหมดทดสอบ' };
+  var end = w.submitEnd || w.end;
+  if (BOOT.today < w.start) return { open: false, preview: true, label: 'เริ่ม ' + thDate(w.start) + ' · ดูได้แล้ว' };
+  if (BOOT.today > end) return { open: false, preview: false, label: 'ปิดรับแล้ว' };
+  return { open: true, preview: false, label: '● เปิดรับ' };
+}
+function previewNote(m, start) {
+  return PREVIEW ? '<div class="card preview">👀 <b>โหมดดูตัวอย่าง</b><br>Mission ' + m + ' เริ่มส่งได้ตั้งแต่ <b>' + thDate(start) + '</b> ตอนนี้ดูขั้นตอนและลองกรอกได้ แต่ยังกดส่งไม่ได้</div>' : '';
 }
 
 /* ================= INIT ================= */
@@ -550,7 +558,7 @@ function renderHomeStatus() {
 function photoSlots(containerId, defs, store) {
   var html = defs.map(function (d) {
     return '<label class="ph" id="ph-' + d.k + '"><input type="file" accept="image/*" data-k="' + d.k + '">' +
-      '<div class="ic">' + d.ic + '</div><div class="lb">' + d.t + '</div><div class="sm">แตะเพื่อถ่าย/เลือกภาพ</div></label>';
+      '<div class="ic">' + d.ic + '</div><div class="lb">' + d.t + '</div><div class="sm">แตะเพื่อแนบรูป</div></label>';
   }).join('');
   $(containerId).innerHTML = html;
   $(containerId).querySelectorAll('input[type=file]').forEach(function (inp) {
@@ -562,9 +570,9 @@ function photoSlots(containerId, defs, store) {
         store.photos[k] = url;
         var old = box.querySelectorAll('img,.badge'); old.forEach(function (o) { o.remove(); });
         var img = new Image(); img.src = url; box.appendChild(img);
-        var b = document.createElement('div'); b.className = 'badge'; b.textContent = '✓ ' + defs.filter(function (d) { return d.k === k; })[0].t + ' · แตะเพื่อเปลี่ยนภาพ'; box.appendChild(b);
+        var b = document.createElement('div'); b.className = 'badge'; b.textContent = '✓ ' + defs.filter(function (d) { return d.k === k; })[0].t + ' · แตะเพื่อเปลี่ยนรูป'; box.appendChild(b);
         box.classList.add('done'); updateChecklist();
-      }).catch(function () { toast('อ่านไฟล์ภาพไม่ได้ ลองถ่ายใหม่อีกครั้ง', true); box.querySelector('.sm').textContent = 'แตะเพื่อถ่าย/เลือกภาพ'; });
+      }).catch(function () { toast('อ่านไฟล์รูปไม่ได้ ลองแนบใหม่อีกครั้ง', true); box.querySelector('.sm').textContent = 'แตะเพื่อแนบรูป'; });
       inp.value = '';
     });
   });
@@ -591,7 +599,7 @@ function compress(file, max, q) {
 /* ================= GPS ================= */
 function gpsBox(containerId, store) {
   store.gpsBox = containerId;
-  var g = store.gps;
+  var g = store.gps, sv = store === F1 ? 'F1' : 'F2';
   var html;
   if (g && g.lat != null) {
     html = '<div class="gps ok"><div class="pin">📍</div><div class="tx"><b>ได้ตำแหน่งแล้ว</b><br><span class="tiny">' + g.lat.toFixed(6) + ', ' + g.lng.toFixed(6) + ' · แม่นยำ ±' + Math.round(g.acc) + ' ม.</span><br>' +
@@ -600,9 +608,12 @@ function gpsBox(containerId, store) {
   } else {
     html = '<div class="gps"><div class="pin">🧭</div><div class="tx"><b>แชร์ตำแหน่งปัจจุบัน</b><br><span class="tiny">กดขณะอยู่ที่หน้าสาขา และอนุญาตการเข้าถึงตำแหน่ง</span></div></div>' +
       '<div style="height:10px"></div><button class="btn" onclick="getGps(\'' + containerId + '\')">📍 แชร์ตำแหน่งของฉัน</button>' +
-      (store.gpsFail ? '<div class="alert warn">⚠️ ดึงตำแหน่งอัตโนมัติไม่สำเร็จ — เปิด Location ของมือถือแล้วลองอีกครั้ง หรือวางลิงก์ Google Maps ของสาขาด้านล่าง</div>' +
-        '<label class="f">ลิงก์ Google Maps</label><input class="inp" placeholder="https://maps.app.goo.gl/..." value="' + esc(store.manualLocation || '') + '" oninput="' + (store === F1 ? 'F1' : 'F2') + '.manualLocation=this.value;updateChecklist()">' : '');
+      (store.gpsFail ? '<div class="alert warn">⚠️ ดึงตำแหน่งอัตโนมัติไม่สำเร็จ — เปิด Location ของมือถือแล้วลองอีกครั้ง หรือพิมพ์ตำแหน่ง/วางลิงก์ในช่องด้านล่างแทน</div>' : '');
   }
+  html += '<div class="or"><span>หรือ</span></div>' +
+    '<label class="f" for="' + containerId + 'Txt">พิมพ์ตำแหน่ง หรือวางลิงก์ Google Maps</label>' +
+    '<input class="inp" id="' + containerId + 'Txt" placeholder="เช่น Big C สระแก้ว ถ.สุวรรณศร หรือ https://maps.app.goo.gl/..." value="' + esc(store.manualLocation || '') + '" oninput="' + sv + '.manualLocation=this.value;updateChecklist()">' +
+    '<div class="tiny" style="margin-top:6px">เลือกอย่างใดอย่างหนึ่งก็ได้: กดแชร์ตำแหน่ง หรือพิมพ์ตำแหน่ง/วางลิงก์</div>';
   $(containerId).innerHTML = html;
 }
 function getGps(containerId) {
@@ -626,8 +637,9 @@ var M1_PHOTOS = [
 ];
 function openM1() {
   var w = winState(BOOT.m1);
-  if (!w.open) return toast('Mission 1 ' + w.label, true);
-  MODE = 1;
+  if (!w.open && !w.preview) return toast('Mission 1 ' + w.label, true);
+  MODE = 1; PREVIEW = !w.open;
+  $('m1Preview').innerHTML = previewNote(1, BOOT.m1.start);
   F1 = { chain: null, branch: null, manual: false, photos: {}, gps: null, skus: [], manualLocation: '' };
   hero('Mission <b>1</b> · Store Check', 'Eyes of Ranger — ส่งผลสำรวจจากหน้าร้าน', true);
   $('chainChips').innerHTML = BOOT.chains.map(function (c) { return '<button class="chip" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
@@ -752,9 +764,10 @@ var M2_PHOTOS = [
 ];
 function openM2() {
   var w = winState(BOOT.m2);
-  if (!w.open) return toast('Mission 2 ' + w.label, true);
+  if (!w.open && !w.preview) return toast('Mission 2 ' + w.label, true);
   if (!STATUS) { loading(true, 'กำลังโหลดสาขาของคุณ…'); return refreshStatus().then(function () { loading(false); if (STATUS) openM2(); }); }
-  MODE = 2;
+  MODE = 2; PREVIEW = !w.open;
+  $('m2Preview').innerHTML = previewNote(2, BOOT.m2.start);
   F2 = { branch: null, photos: {}, gps: null, manualLocation: '' };
   hero('Mission <b>2</b> · POSM', 'ติด Shelf Talker ที่ Big C — ส่งหลักฐาน Mission Complete', true);
   var apr = STATUS.m2.approved;
@@ -799,6 +812,7 @@ function updateChecklist() {
   $('checklist').innerHTML = r.map(function (x) { return '<span class="' + (x[1] ? 'y' : '') + '">' + (x[1] ? '✓ ' : '') + x[0] + '</span>'; }).join('');
   $('submitBtn').disabled = done < r.length;
   $('submitBtn').textContent = done < r.length ? 'กรอกให้ครบอีก ' + (r.length - done) + ' รายการ' : (MODE === 2 ? '🚀 ส่งหลักฐาน Mission Complete' : '🚀 ส่งรายงาน Store Check');
+  if (PREVIEW) { $('submitBtn').disabled = true; $('submitBtn').textContent = '🔒 เริ่มส่งได้ ' + thDate(MODE === 2 ? BOOT.m2.start : BOOT.m1.start); }
 }
 function submitForm() {
   if (MODE === 1) {
