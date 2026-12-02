@@ -187,6 +187,7 @@ textarea.inp{min-height:76px;resize:vertical}
 .tagline{text-align:center;color:#8a96a8;font-size:12.5px;font-style:italic;margin-top:18px}
 .rules{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}
 .rules li{margin:3px 0}
+.opt.dis{opacity:.5;cursor:not-allowed}.opt .dn{font-family:'Prompt',sans-serif;font-size:11.5px;color:var(--green-d);background:var(--green-l);padding:2px 7px;border-radius:99px;margin-left:4px}
 .or{display:flex;align-items:center;gap:10px;margin:14px 0 2px;color:var(--muted);font-size:13px;font-family:'Prompt',sans-serif}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
 .card.preview{background:#fff8e1;border:1.5px solid #ffe08a;color:#6b4e00;font-size:14.5px;line-height:1.5}
 .linkbtn{display:block;margin-top:10px;border:0;background:none;color:var(--blue);font-family:'Prompt',sans-serif;font-weight:600;font-size:14px;padding:4px 0;text-decoration:underline;cursor:pointer}
@@ -258,9 +259,9 @@ textarea.inp{min-height:76px;resize:vertical}
       <span class="tag">MISSION 2</span><span class="state" id="m2State">เปิดรับ</span>
       <h2>Ranger POSM Challenge</h2>
       <div class="sub">ติด Shelf Talker ที่ Big C · 5 วัน เพิ่มพื้นที่มองเห็น Ranger</div>
-      <div class="meta"><span>🗓 <span id="m2Period"></span></span><span>🏬 เฉพาะสาขาที่ได้รับยืนยัน</span></div>
+      <div class="meta"><span>🗓 <span id="m2Period"></span></span><span>🏬 Big C ทุกสาขา</span></div>
       <div class="prog"><i id="m2Bar" style="width:0"></i></div>
-      <div class="prog-l"><span>ส่งแล้ว <b id="m2Done">0</b> / <span id="m2Apr">0</span> สาขาที่ได้รับยืนยัน</span><span>ขั้นต่ำ <span id="m2Min">2</span> สาขา</span></div>
+      <div class="prog-l"><span>ส่งแล้ว <b id="m2Done">0</b> สาขา</span><span>ขั้นต่ำ <span id="m2Min">2</span> สาขา</span></div>
     </button>
 
     <div class="linkrow">
@@ -332,7 +333,7 @@ textarea.inp{min-height:76px;resize:vertical}
   <section class="screen m2" id="s-m2">
     <div id="m2Preview"></div>
     <div class="card">
-      <h3 class="sec-t"><span class="num">1</span>เลือกสาขา Big C ที่ได้รับยืนยัน</h3>
+      <h3 class="sec-t"><span class="num">1</span>เลือกสาขา Big C</h3>
       <div id="m2Branches"></div>
     </div>
     <div class="card">
@@ -549,9 +550,9 @@ function renderHomeStatus() {
   var c = STATUS.m1.monthCount, t = BOOT.m1.target;
   $('m1Count').textContent = c; $('m1Bar').style.width = Math.min(100, c / t * 100) + '%';
   $('m1Inc').textContent = c >= t ? '🎉 ผ่านเกณฑ์ ' + BOOT.m1.incentive + ' บาท' : 'อีก ' + (t - c) + ' สาขา รับ ' + BOOT.m1.incentive + ' บาท';
-  var apr = STATUS.m2.approved.length, dn = Object.keys(STATUS.m2.done).length;
-  $('m2Apr').textContent = apr; $('m2Done').textContent = dn;
-  $('m2Bar').style.width = (apr ? Math.min(100, dn / apr * 100) : 0) + '%';
+  var mn = BOOT.m2.minBranches || 2, dn = Object.keys(STATUS.m2.done).length;
+  $('m2Done').textContent = dn;
+  $('m2Bar').style.width = Math.min(100, dn / mn * 100) + '%';
 }
 
 /* ================= PHOTO ================= */
@@ -733,6 +734,31 @@ function hi(text, q) {
     checkLock(); updateChecklist();
   }
 })();
+/* ---- Mission 2: ค้นหาสาขา Big C ทั้งหมด ---- */
+function initM2Combo() {
+  var inp = $('m2Search'), list = $('m2List'), combo = $('combo2'), cur = [];
+  function render() {
+    var q = inp.value, done = (STATUS && STATUS.m2 && STATUS.m2.done) || {};
+    cur = searchBranches(q, BOOT.branches);
+    list.innerHTML = cur.length ? cur.map(function (b, i) {
+      var d = done[b.code];
+      return '<div class="opt' + (d ? ' dis' : '') + '" data-i="' + i + '"><span class="c">' + hi(b.code, q) + '</span>' + hi(b.th, q) + ' <span class="p">· ' + hi(b.en, q) + '</span>' + (d ? '<span class="dn">✓ ส่งแล้ว</span>' : '') + '<div class="p">' + hi(b.province, q) + '</div></div>';
+    }).join('') : '<div class="empty">ไม่พบสาขาที่ค้นหา ลองพิมพ์คำอื่น หรือรหัสสาขา 5 หลัก</div>';
+    combo.classList.add('open');
+  }
+  inp.addEventListener('focus', render);
+  inp.addEventListener('input', render);
+  list.addEventListener('mousedown', function (e) {
+    var o = e.target.closest('.opt'); if (!o) return; e.preventDefault();
+    if (o.classList.contains('dis')) return toast('คุณส่งหลักฐานของสาขานี้ไปแล้ว', true);
+    var b = cur[Number(o.dataset.i)];
+    F2.branch = b.code; combo.classList.remove('open'); inp.value = ''; combo.style.display = 'none'; inp.blur();
+    $('m2Picked').innerHTML = '<div class="picked"><span style="font-size:22px">🏬</span><div class="t"><b>Big C ' + esc(b.th) + '</b> · ' + esc(b.en) + '<br><span class="tiny">รหัสสาขา ' + esc(b.code) + ' · ' + esc(b.province) + '</span></div><button onclick="clearM2Branch()">เปลี่ยน</button></div>';
+    updateChecklist();
+  });
+  document.addEventListener('click', function (e) { if (!combo.contains(e.target)) combo.classList.remove('open'); });
+}
+function clearM2Branch() { F2.branch = null; $('m2Picked').innerHTML = ''; $('combo2').style.display = ''; $('m2Search').focus(); updateChecklist(); }
 function clearBigc() { F1.branch = null; $('bigcPicked').innerHTML = ''; $('bigcSearch').style.display = ''; $('bigcSearch').focus(); checkLock(); updateChecklist(); }
 
 /* ---- SKU ---- */
@@ -770,18 +796,10 @@ function openM2() {
   $('m2Preview').innerHTML = previewNote(2, BOOT.m2.start);
   F2 = { branch: null, photos: {}, gps: null, manualLocation: '' };
   hero('Mission <b>2</b> · POSM', 'ติด Shelf Talker ที่ Big C — ส่งหลักฐาน Mission Complete', true);
-  var apr = STATUS.m2.approved;
-  if (!apr.length) {
-    $('m2Branches').innerHTML = '<div class="alert warn">⏳ ยังไม่มีสาขาที่ได้รับการยืนยันสำหรับรหัส <b>' + esc(ME.code) + '</b><br>หากสมัครแล้ว กรุณารอ HR ยืนยันรายชื่อและสาขา</div>';
-  } else {
-    $('m2Branches').innerHTML = '<p class="hint">ทำกิจกรรมได้เฉพาะสาขาที่ได้รับการยืนยันแล้วเท่านั้น</p>' + apr.map(function (b) {
-      var d = STATUS.m2.done[b.code];
-      return '<button class="bcard' + (d ? ' done' : '') + '" data-c="' + esc(b.code) + '"><span class="c">' + esc(b.code) + '</span><span class="t">Big C ' + esc(b.name) + '<br><small>' + esc(b.province) + '</small></span>' + (d ? '<span class="dn">✓ ส่งแล้ว</span>' : '<span class="r"></span>') + '</button>';
-    }).join('');
-    $('m2Branches').querySelectorAll('.bcard').forEach(function (el) {
-      el.onclick = function () { F2.branch = el.dataset.c; $('m2Branches').querySelectorAll('.bcard').forEach(function (x) { x.classList.toggle('on', x === el); }); updateChecklist(); };
-    });
-  }
+  $('m2Branches').innerHTML = '<p class="hint">พิมพ์รหัสสาขา ชื่อไทย ชื่ออังกฤษ หรือจังหวัด แล้วแตะเลือก</p>' +
+    '<div class="combo" id="combo2"><input class="inp" id="m2Search" placeholder="🔍 เช่น 11101, บางนา, Rama, ชลบุรี" autocomplete="off"><div class="list" id="m2List"></div></div>' +
+    '<div id="m2Picked"></div>';
+  initM2Combo();
   photoSlots('m2Photos', M2_PHOTOS, F2);
   gpsBox('m2Gps', F2); $('m2Note').value = '';
   $('submitBtn').className = 'btn red'; $('foot').style.display = 'block';
